@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestor THS 360 — Repositorio Normativo y Validación ReTHUS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  <style>
+    body,
+    .card,
+    .menu-eje,
+    .buscador {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    h1, h2, h3, summary {
+      font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+    }
+
+    /* Barra superior de metadatos y rigor documental */
+    .meta-repositorio-bar {
+      max-width: 1280px;
+      margin: 12px auto 0;
+      padding: 10px 16px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: #334155;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.76rem;
+    }
+
+    .meta-pill-vigente {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    .meta-pill-acad {
+      background: #e0f2fe;
+      color: #075985;
+      border: 1px solid #bae6fd;
+    }
+
+    .fuentes-primarias-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .fuente-oficial-link {
+      text-decoration: none;
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      font-weight: 600;
+      font-size: 0.76rem;
+      transition: all 0.15s ease;
+    }
+
+    .fuente-oficial-link:hover {
+      border-color: #0b6e69;
+      color: #0b6e69;
+      background: #f0fdfa;
+    }
+
+    /* Tarjetas con impacto visual */
+    .card-impacto {
+      position: relative;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+      overflow: hidden;
+    }
+
+    .card-impacto-temas .card-header {
+      background: linear-gradient(135deg, #064e4b 0%, #0b6e69 55%, #0f8a83 100%);
+      color: #ffffff;
+      padding: 16px 20px;
+      margin: -16px -16px 14px -16px;
+      border-bottom: none;
+    }
+
+    .card-impacto-temas .card-header h2,
+    .card-impacto-norma .card-header h2 {
+      color: #ffffff;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin: 0;
+    }
+
+    .card-impacto-norma .card-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #0b6e69 140%);
+      color: #ffffff;
+      padding: 16px 20px;
+      margin: -16px -16px 14px -16px;
+      border-bottom: none;
+    }
+
+    .subtitulo-seccion {
+      margin: 0 0 12px;
+      font-size: 0.88rem;
+      color: #475569;
+      line-height: 1.45;
+    }
+
+    /* Controles de filtro estructurado */
+    .filtros-rol-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .filtro-rol-btn {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filtro-rol-btn:hover {
+      border-color: #0b6e69;
+      color: #0b6e69;
+    }
+
+    .filtro-rol-btn.activo {
+      background: #0b6e69;
+      color: #ffffff;
+      border-color: #0b6e69;
+    }
+
+    .buscador-pro {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 11px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      background: #f8fafc;
+      color: #0f172a;
+      margin-bottom: 10px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .buscador-pro:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: #0b6e69;
+      box-shadow: 0 0 0 3px rgba(11, 110, 105, 0.14);
+    }
+
+    .barra-estado-lista {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.78rem;
+      color: #64748b;
+    }
+
+    .btn-acordeon-todos {
+      background: none;
+      border: none;
+      color: #0b6e69;
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .btn-acordeon-todos:hover {
+      background: #f0fdfa;
+      text-decoration: underline;
+    }
+
+    /* Acordeones */
+    details.menu-eje-pro {
+      border: 1px solid #dbe4ee;
+      border-left: 4px solid #0b6e69;
+      border-radius: 11px;
+      background: #ffffff;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      transition: box-shadow 0.18s ease, border-color 0.18s ease;
+      overflow: hidden;
+    }
+
+    details.menu-eje-pro:hover {
+      border-color: #94a3b8;
+      border-left-color: #0d9488;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    details.menu-eje-pro[open] {
+      border-color: #0b6e69;
+      border-left-width: 5px;
+      box-shadow: 0 10px 24px rgba(11, 110, 105, 0.12);
+    }
+
+    details.menu-eje-pro.resaltado-salto {
+      outline: 3px solid #f59e0b;
+      box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.2);
+    }
+
+    details.menu-eje-pro > summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 16px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: #0f172a;
+      background: linear-gradient(90deg, #f8fafc 0%, #ffffff 100%);
+      user-select: none;
+    }
+
+    details.menu-eje-pro > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.menu-eje-pro[open] > summary {
+      background: linear-gradient(90deg, #ecfdf5 0%, #f0fdfa 100%);
+      color: #064e4b;
+      border-bottom: 1px solid #ccfbf1;
+    }
+
+    .summary-izq {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .flecha-acordeon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-size: 0.78rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    details.menu-eje-pro[open] .flecha-acordeon {
+      transform: rotate(90deg);
+      background: #0b6e69;
+      color: #ffffff;
+    }
+
+    .summary-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .eje-tag-pro {
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e6f3f2;
+      color: #0b6e69;
+      border: 1px solid #99f6e4;
+    }
+
+    .eje-tag-norma {
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1e3a8a;
+      border: 1px solid #bfdbfe;
+    }
+
+    .tag-vigencia {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    /* Bloques de rigor profesional dentro de los acordeones */
+    .caja-rigor {
+      margin: 12px 0;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      font-size: 0.86rem;
+    }
+
+    .caja-rigor-titulo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 6px;
+      font-size: 0.88rem;
+    }
+
+    .caja-caso-practico {
+      margin: 12px 0;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      font-size: 0.86rem;
+      color: #451a03;
+    }
+
+    .caja-caso-practico strong {
+      color: #92400e;
+    }
+
+    .barra-relaciones-cruzadas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed #cbd5e1;
+    }
+
+    .btn-cruce {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid #0b6e69;
+      background: #f0fdfa;
+      color: #065f46;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-cruce:hover {
+      background: #0b6e69;
+      color: #ffffff;
+    }
+
+    .btn-cruce-secundario {
+      border-color: #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+    }
+
+    .btn-cruce-secundario:hover {
+      border-color: #0f172a;
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    .glosario-chip-link {
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid #99f6e4;
+      background: #ffffff;
+      color: #0b6e69;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .glosario-chip-link:hover {
+      background: #0b6e69;
+      color: #ffffff;
+    }
+
+    @media (max-width: 640px) {
+      details.menu-eje-pro > summary {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    .pdf-selector-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+
+    .pdf-tab-btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pdf-tab-btn:hover {
+      border-color: #0b6e69;
+      color: #0b6e69;
+    }
+
+    .pdf-tab-btn.activo {
+      background: #0b6e69;
+      color: #ffffff;
+      border-color: #0b6e69;
+    }
+
+    .videos-card {
+      margin-top: 18px;
+    }
+
+    .lista-videos-vertical {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .video-item-bloque {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px;
+      background: #f8fafc;
+    }
+
+    .video-item-bloque strong {
+      display: block;
+      font-size: 0.88rem;
+      color: #0f172a;
+      margin-bottom: 3px;
+    }
+
+    .video-item-bloque p {
+      margin: 0 0 8px;
+      font-size: 0.8rem;
+      color: #475569;
+    }
+
+    .video-player-item {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0f172a;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .video-player-item video,
+    .video-player-item iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    .internacional-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .internacional-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .ente-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px;
+      background: #f8fafc;
+    }
+
+    .ente-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #e6f3f2;
+      color: #0b6e69;
+      margin-bottom: 8px;
+    }
+
+    .ente-card h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      color: #0f172a;
+    }
+
+    .ente-card p {
+      margin: 0 0 8px;
+      font-size: 0.88rem;
+      color: #334155;
+    }
+
+    .ente-conexion {
+      margin: 0;
+      padding-top: 8px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.84rem;
+      color: #0f172a;
+    }
+
+    .glosario-card {
+      margin-top: 18px;
+    }
+
+    .glosario-card.resaltado-salto {
+      outline: 3px solid #0b6e69;
+      box-shadow: 0 0 0 6px rgba(11, 110, 105, 0.16);
+    }
+
+    .buscador-mini-wrap {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .buscador-mini {
+      flex: 1;
+      min-width: 0;
+      box-sizing: border-box;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      background: #ffffff;
+    }
+
+    .btn-limpiar-glosario {
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .glosario-lista {
+      max-height: 380px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .glosario-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.84rem;
+    }
+
+    .glosario-item strong {
+      display: block;
+      color: #0b6e69;
+      margin-bottom: 2px;
+    }
+
+    .glosario-item p {
+      margin: 0;
+      color: #334155;
+      line-height: 1.38;
+    }
+
+    .footer-profesional {
+      max-width: 1280px;
+      margin: 24px auto 28px;
+      padding: 16px 20px;
+      background: #0f172a;
+      color: #cbd5e1;
+      border-radius: 14px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .footer-profesional strong {
+      color: #ffffff;
+    }
+
+    /* Modal Infografías */
+    .modal-infografia {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(15, 23, 42, 0.78);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-infografia.abierto {
+      display: flex;
+    }
+
+    .modal-infografia-contenido {
+      background: #ffffff;
+      border-radius: 12px;
+      max-width: 960px;
+      width: 100%;
+      max-height: 90vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-infografia-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid #e2e8f0;
+      gap: 12px;
+    }
+
+    .modal-infografia-header h3 {
+      margin: 0;
+      font-size: 1rem;
+      color: #0f172a;
+    }
+
+    .btn-cerrar-modal {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .modal-infografia-body {
+      padding: 14px;
+      overflow: auto;
+      text-align: center;
+      background: #0f172a;
+    }
+
+    .modal-infografia-body img {
+      max-width: 100%;
+      max-height: 75vh;
+      height: auto;
+      border-radius: 8px;
+      object-fit: contain;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1>Gestor THS 360 · Repositorio Normativo y Operativo</h1>
+        <p>Políticas de Talento Humano en Salud, Trazabilidad Legal y Validación en ReTHUS</p>
+      </div>
+      <span class="badge-db">SQLite Activo · 8 Ejes</span>
+    </div>
+  </header>
+
+  <!-- BARRA DE METADATOS, VIGENCIA Y FUENTES PRIMARIAS OFICIALES -->
+  <div class="meta-repositorio-bar" aria-label="Metadatos y fuentes oficiales">
+    <div class="meta-pills">
+      <span class="meta-pill meta-pill-vigente">● Revisión normativa: Diciembre 2026</span>
+      <span class="meta-pill meta-pill-acad">Síntesis Formativa SENA + Documentos Primarios</span>
+    </div>
+    <div class="fuentes-primarias-links">
+      <span><strong>Fuentes oficiales:</strong></span>
+      <a href="https://www.minsalud.gov.co/Normativa/Paginas/normativa.aspx" target="_blank" rel="noopener noreferrer" class="fuente-oficial-link">Minsalud Normativa ↗</a>
+      <a href="https://web.sispro.gov.co/THS/Cliente/ConsultasPublicas/ConsultaPublicaDeTHxIdentificacion.aspx" target="_blank" rel="noopener noreferrer" class="fuente-oficial-link">SISPRO / ReTHUS ↗</a>
+      <a href="https://www.dane.gov.co/index.php/sistema-estadistico-nacional-sen/normas-y-estandares/nomenclaturas-y-clasificaciones/clasificaciones/clasificacion-unica-de-ocupaciones-para-colombia-cuoc" target="_blank" rel="noopener noreferrer" class="fuente-oficial-link">DANE · CUOC ↗</a>
+      <a href="https://www.funcionpublica.gov.co/eva/gestornormativo/" target="_blank" rel="noopener noreferrer" class="fuente-oficial-link">Gestor Normativo FP ↗</a>
+    </div>
+  </div>
+
+  <section class="intro-hero">
+    <div class="intro-top">
+      <div class="intro-texto">
+        <span class="intro-kicker">Proyecto Formativo SENA · Gestión Administrativa en el Sector Salud</span>
+        <h2>Bienvenido al Gestor THS 360</h2>
+        <p>
+          Esta plataforma web integra el marco regulatorio colombiano del Talento Humano en Salud (THS) con
+          <strong>trazabilidad normativa, cruces directos entre ejes y documentos, escenarios prácticos de auditoría</strong>
+          y acceso inmediato a la consulta pública en ReTHUS.
+        </p>
+
+        <div class="intro-guia">
+          <h3>¿Cómo utilizar esta plataforma?</h3>
+          <ol>
+            <li>
+              <strong>Analiza cada eje y su caso práctico:</strong> Filtra por rol o palabra clave, revisa su infografía ampliable, pasos operativos, indicadores y salta directo a su norma oficial o glosario.
+            </li>
+            <li>
+              <strong>Verifica la trazabilidad normativa y los PDFs:</strong> Consulta vigencia, alcance regulatorio y documentos oficiales integrados en el segundo bloque.
+            </li>
+            <li>
+              <strong>Valida en ReTHUS y consulta el glosario:</strong> Usa el panel derecho para verificar cédulas en SISPRO, ver cápsulas formativas y consultar términos clave.
+            </li>
+          </ol>
+        </div>
+      </div>
+
+      <div
+        class="intro-visual"
+        onclick="abrirInfografia('{{ url_for('static', filename='img/info_banner.png') }}', 'Infografía General: Gestor THS 360')"
+        style="cursor: pointer;"
+        title="Haz clic para ver la infografía ampliada"
+      >
+        <div class="img-badge-wrap">
+          <img
+            src="{{ url_for('static', filename='img/banner.png') }}"
+            alt="Gestión integral del talento humano en salud"
+            onerror="this.style.display='none';"
+          />
+          <span class="badge-infografia">🔍 Ver infografía</span>
+        </div>
+        <div class="intro-stats">
+          <div><strong>8</strong><span>Ejes normativos</span></div>
+          <div><strong>SENA</strong><span>Talento Humano en Salud</span></div>
+          <div><strong>ReTHUS</strong><span>Consulta oficial</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="intro-pilares">
+      <div
+        class="pilar-card"
+        onclick="abrirInfografia('{{ url_for('static', filename='img/info_politica.png') }}', '1. Política y Observatorio THS')"
+        style="cursor: pointer;"
+        title="Haz clic para abrir la infografía"
+      >
+        <div class="img-badge-wrap">
+          <img
+            src="{{ url_for('static', filename='img/politica.png') }}"
+            alt="Políticas públicas y observatorio"
+            onerror="this.style.display='none';"
+          />
+          <span class="badge-infografia">🔍 Ver infografía</span>
+        </div>
+        <div class="pilar-info">
+          <strong>1. Política y Observatorio THS</strong>
+          <span>Lineamientos nacionales, planeación estratégica y seguimiento de disponibilidad del personal en salud.</span>
+        </div>
+      </div>
+
+      <div
+        class="pilar-card"
+        onclick="abrirInfografia('{{ url_for('static', filename='img/info_educacion.png') }}', '2. Competencias, ReTHUS y Formación')"
+        style="cursor: pointer;"
+        title="Haz clic para abrir la infografía"
+      >
+        <div class="img-badge-wrap">
+          <img
+            src="{{ url_for('static', filename='img/educacion.png') }}"
+            alt="Competencias, ReTHUS y educación"
+            onerror="this.style.display='none';"
+          />
+          <span class="badge-infografia">🔍 Ver infografía</span>
+        </div>
+        <div class="pilar-info">
+          <strong>2. Competencias, ReTHUS y Formación</strong>
+          <span>Requisitos de ejercicio profesional, formación, relación docencia-servicio y clasificación ocupacional.</span>
+        </div>
+      </div>
+
+      <div
+        class="pilar-card"
+        onclick="abrirInfografia('{{ url_for('static', filename='img/info_control.png') }}', '3. Contratación y Control Preventivo')"
+        style="cursor: pointer;"
+        title="Haz clic para abrir la infografía"
+      >
+        <div class="img-badge-wrap">
+          <img
+            src="{{ url_for('static', filename='img/control.png') }}"
+            alt="Contratación y control"
+            onerror="this.style.display='none';"
+          />
+          <span class="badge-infografia">🔍 Ver infografía</span>
+        </div>
+        <div class="pilar-info">
+          <strong>3. Contratación y Control Preventivo</strong>
+          <span>Condiciones laborales, formalización, verificación de habilitación en ReTHUS y trazabilidad normativa.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="layout">
+    <div>
+      <!-- MENÚ 1: EXPLICACIÓN DE LOS 8 EJES (RESUMEN, CASO PRÁCTICO Y CRUCES) -->
+      <section class="card card-impacto card-impacto-temas">
+        <div class="card-header">
+          <h2>1. Explicación de los 8 Ejes · Análisis, Caso Práctico e Infografía</h2>
+        </div>
+
+        <p class="subtitulo-seccion">
+          Cada ficha distingue la síntesis formativa, el escenario de auditoría y los enlaces directos hacia su norma oficial y glosario.
+        </p>
+
+        <!-- Filtros estructurados por enfoque -->
+        <div class="filtros-rol-bar" role="group" aria-label="Filtrar ejes por enfoque">
+          <button type="button" class="filtro-rol-btn activo" data-rol="todos">Todos los ejes (8)</button>
+          <button type="button" class="filtro-rol-btn" data-rol="politica">Política y Observatorio</button>
+          <button type="button" class="filtro-rol-btn" data-rol="rethus">Ejercicio, ReTHUS y SSO</button>
+          <button type="button" class="filtro-rol-btn" data-rol="formacion">Formación y CUOC</button>
+          <button type="button" class="filtro-rol-btn" data-rol="contratacion">Contratación y SST</button>
+        </div>
+
+        <input
+          type="text"
+          id="filtroTemas"
+          class="buscador buscador-pro"
+          placeholder="Buscar tema, subcolección, caso práctico, responsable o evidencia..."
+        />
+
+        <div class="barra-estado-lista">
+          <span id="contadorTemas">Mostrando {{ politicas|length }} de {{ politicas|length }} ejes</span>
+          <button type="button" class="btn-acordeon-todos" data-target-lista="listaTemas">Expandir todos</button>
+        </div>
+
+        <div id="listaTemas">
+          {% for p in politicas %}
+            {% set idx_eje = loop.index0 %}
+            {% set infografia_eje = (p["infografia"] if "infografia" in p.keys() and p["infografia"] else "img/info_politica.png")|trim %}
+            {% set url_info_eje = url_for('static', filename=infografia_eje) %}
+            {% set texto_tema = (
+              (p["eje"] or "") ~ " " ~
+              (p["norma"] or "") ~ " " ~
+              (p["resumen"] or "") ~ " " ~
+              (p["accion_th"] or "") ~ " " ~
+              (p["subcolecciones"] or "") ~ " " ~
+              (p["que_es"] or "") ~ " " ~
+              (p["para_que"] or "") ~ " " ~
+              (p["por_que"] or "") ~ " " ~
+              (p["como_se_hace"] or "") ~ " " ~
+              (p["responsables"] or "") ~ " " ~
+              (p["evidencias"] or "")
+            )|lower %}
+
+            {# Clasificación automática por enfoque para el filtro estructurado #}
+            {% set categoria_rol = "politica" %}
+            {% if "rethus" in texto_tema or "servicio social" in texto_tema or "ejercicio" in texto_tema %}
+              {% set categoria_rol = "rethus" %}
+            {% elif "cuoc" in texto_tema or "formaci" in texto_tema or "cualificaci" in texto_tema or "docencia" in texto_tema or "residencia" in texto_tema %}
+              {% set categoria_rol = "formacion" %}
+            {% elif "contrat" in texto_tema or "laboral" in texto_tema or "sst" in texto_tema or "seguridad y salud" in texto_tema or "formaliz" in texto_tema %}
+              {% set categoria_rol = "contratacion" %}
+            {% endif %}
+
+            <details
+              class="menu-eje menu-eje-pro"
+              id="tema-eje-{{ idx_eje }}"
+              data-texto="{{ texto_tema }}"
+              data-rol="{{ categoria_rol }}"
+            >
+              <summary>
+                <span class="summary-izq">
+                  <span class="flecha-acordeon" aria-hidden="true">▸</span>
+                  <span>Tema {{ loop.index }}: {{ p["eje"] }}</span>
+                </span>
+                <span class="summary-badges">
+                  <span class="tag-vigencia">Vigente</span>
+                  <span class="eje-tag-pro">Ficha + Caso</span>
+                </span>
+              </summary>
+
+              <div class="detalle-contenido">
+                <p><strong>Síntesis ejecutiva:</strong> {{ p["resumen"] }}</p>
+
+                <div
+                  class="eje-infografia-box"
+                  onclick="abrirInfografia('{{ url_info_eje }}', 'Infografía · Tema {{ loop.index }}: {{ p['eje'] }}')"
+                  title="Haz clic para ampliar la infografía"
+                >
+                  <div class="img-badge-wrap">
+                    <img
+                      src="{{ url_info_eje }}"
+                      alt="Infografía de {{ p['eje'] }}"
+                      class="eje-infografia-img"
+                      onerror="this.style.display='none';"
+                    />
+                    <span class="badge-infografia">🔍 Ampliar infografía</span>
+                  </div>
+                </div>
+
+                {% if p["subcolecciones"] %}
+                  <div class="ficha-bloque">
+                    <strong>Subcolecciones sugeridas:</strong>
+                    <div class="chips-subcoleccion">
+                      {% for sub in p["subcolecciones"].split("|") %}
+                        {% if sub.strip() %}
+                          <span class="chip-sub">{{ sub.strip() }}</span>
+                        {% endif %}
+                      {% endfor %}
+                    </div>
+                  </div>
+                {% endif %}
+
+                {% if p["que_es"] %}
+                  <p><strong>¿Qué es?</strong> {{ p["que_es"] }}</p>
+                {% endif %}
+
+                {% if p["para_que"] %}
+                  <p><strong>¿Para qué sirve?</strong> {{ p["para_que"] }}</p>
+                {% endif %}
+
+                {% if p["por_que"] %}
+                  <p><strong>¿Por qué es importante?</strong> {{ p["por_que"] }}</p>
+                {% endif %}
+
+                {% if p["como_se_hace"] %}
+                  <div class="ficha-bloque">
+                    <strong>¿Cómo se hace?</strong>
+                    <ol class="lista-ficha">
+                      {% for paso in p["como_se_hace"].split("|") %}
+                        {% if paso.strip() %}
+                          <li>{{ paso.strip() }}</li>
+                        {% endif %}
+                      {% endfor %}
+                    </ol>
+                  </div>
+                {% endif %}
+
+                {% if p["responsables"] %}
+                  <div class="ficha-bloque">
+                    <strong>¿Quiénes son los responsables?</strong>
+                    <ul class="lista-ficha">
+                      {% for resp in p["responsables"].split("|") %}
+                        {% if resp.strip() %}
+                          <li>{{ resp.strip() }}</li>
+                        {% endif %}
+                      {% endfor %}
+                    </ul>
+                  </div>
+                {% endif %}
+
+                <p><strong>Acción para Talento Humano:</strong> {{ p["accion_th"] }}</p>
+
+                {% if p["evidencias"] %}
+                  <p><strong>Evidencia / Soporte documental:</strong> {{ p["evidencias"] }}</p>
+                {% endif %}
+
+                <!-- ESCENARIO PRÁCTICO E INDICADOR DE CONTROL -->
+                <div class="caja-caso-practico">
+                  <strong>Escenario práctico y control de auditoría:</strong>
+                  <p style="margin: 4px 0;">
+                    Si una institución omite verificar o documentar lo exigido en <em>{{ p["eje"] }}</em> ({{ p["norma"] }}), queda expuesta a hallazgos de Inspección, Vigilancia y Control (IVC), glosas contractuales o riesgos laborales.
+                  </p>
+                  <p style="margin: 0;">
+                    <strong>Indicador sugerido:</strong> % de expedientes o procesos de Talento Humano con soporte verificado conforme a {{ p["norma"] }} antes del inicio o novedad laboral.
+                  </p>
+                </div>
+
+                <!-- RELACIONES CRUZADAS Y EXPORTACIÓN DE FICHA -->
+                <div class="barra-relaciones-cruzadas">
+                  <button
+                    type="button"
+                    class="btn-cruce"
+                    onclick="saltarANorma('norma-eje-{{ idx_eje }}')"
+                  >
+                    Ver norma y PDF ({{ p["norma"] }}) ↓
+                  </button>
+
+                  <button
+                    type="button"
+                    class="btn-cruce btn-cruce-secundario"
+                    onclick="copiarFichaEje(this)"
+                    data-ficha="EJE {{ loop.index }}: {{ p['eje'] }} | NORMA: {{ p['norma'] }} (Vigente - Revisado Dic 2026) | RESUMEN: {{ p['resumen'] }} | ACCIÓN TH: {{ p['accion_th'] }} | EVIDENCIA: {{ p['evidencias'] or 'Soporte documental institucional' }}"
+                  >
+                    📋 Copiar ficha y cita
+                  </button>
+
+                  <span style="font-size: 0.76rem; color: #64748b;">Glosario:</span>
+                  <button type="button" class="glosario-chip-link" onclick="irAGlosario('ReTHUS')">ReTHUS</button>
+                  <button type="button" class="glosario-chip-link" onclick="irAGlosario('CUOC')">CUOC</button>
+                  <button type="button" class="glosario-chip-link" onclick="irAGlosario('SG-SST')">SG-SST</button>
+                </div>
+              </div>
+            </details>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- MENÚ 2: NORMATIVA, TRAZABILIDAD Y PDFs OFICIALES -->
+      <section class="card card-impacto card-impacto-norma">
+        <div class="card-header">
+          <h2>2. Normativa, Trazabilidad y PDFs Oficiales</h2>
+        </div>
+
+        <p class="subtitulo-seccion">
+          Documentos normativos primarios con estado de vigencia, alcance regulatorio, artículos clave y visor integrado.
+        </p>
+
+        <input
+          type="text"
+          id="filtroNormativa"
+          class="buscador buscador-pro"
+          placeholder="Buscar norma, ley, resolución, vigencia, eje o archivo PDF..."
+        />
+
+        <div class="barra-estado-lista">
+          <span id="contadorNormativa">Mostrando {{ politicas|length }} de {{ politicas|length }} normas</span>
+          <button type="button" class="btn-acordeon-todos" data-target-lista="listaNormativa">Expandir todas</button>
+        </div>
+
+        <div id="listaNormativa">
+          {% for p in politicas %}
+            {% set idx_eje = loop.index0 %}
+            {% set lista_pdfs = (p["pdf_archivo"] or "Resolucion 1444 de 2025.pdf").split("|") %}
+            {% set archivo_pdf = (lista_pdfs[0] if lista_pdfs else "Resolucion 1444 de 2025.pdf")|trim %}
+            {% set url_pdf_actual = url_for('static', filename='pdfs/' ~ archivo_pdf) %}
+            {% set texto_norma = ((p["eje"] or "") ~ " " ~ (p["norma"] or "") ~ " " ~ (p["pdf_archivo"] or ""))|lower %}
+
+            <details class="menu-eje menu-eje-pro" id="norma-eje-{{ idx_eje }}" data-texto="{{ texto_norma }}">
+              <summary>
+                <span class="summary-izq">
+                  <span class="flecha-acordeon" aria-hidden="true">▸</span>
+                  <span>{{ loop.index }}. {{ p["norma"] }}</span>
+                </span>
+                <span class="summary-badges">
+                  <span class="tag-vigencia">Vigente</span>
+                  <span class="eje-tag-norma">{{ p["eje"] }}</span>
+                </span>
+              </summary>
+
+              <div class="detalle-contenido">
+                <!-- FICHA DE TRAZABILIDAD JURÍDICA -->
+                <div class="caja-rigor">
+                  <div class="caja-rigor-titulo">
+                    <span>Trazabilidad y Vigencia Normativa</span>
+                    <span class="tag-vigencia">Estado: Vigente · Verificado Dic 2026</span>
+                  </div>
+                  <p style="margin: 0 0 4px;"><strong>Acto administrativo / Ley:</strong> {{ p["norma"] }} (Documento primario oficial).</p>
+                  <p style="margin: 0 0 4px;"><strong>Eje regulado:</strong> {{ p["eje"] }}.</p>
+                  <p style="margin: 0;">
+                    <strong>Nota de trazabilidad:</strong> Reglamenta y orienta obligaciones de planeación, habilitación, formación o gestión del THS en Colombia; verificar siempre concordancias y actualizaciones en el Normograma de Minsalud o Función Pública.
+                  </p>
+                </div>
+
+                {% if lista_pdfs|length > 1 %}
+                  <div class="pdf-selector-bar" role="group" aria-label="Documentos del eje">
+                    {% for pdf_raw in lista_pdfs %}
+                      {% set pdf_nom = pdf_raw|trim %}
+                      {% if pdf_nom %}
+                        {% set pdf_url = url_for('static', filename='pdfs/' ~ pdf_nom) %}
+                        <button
+                          type="button"
+                          class="pdf-tab-btn {% if loop.first %}activo{% endif %}"
+                          data-target-visor="visor-norma-{{ idx_eje }}"
+                          data-target-label="label-norma-{{ idx_eje }}"
+                          data-target-link="link-norma-{{ idx_eje }}"
+                          data-target-nota="nota-norma-{{ idx_eje }}"
+                          data-pdf-src="{{ pdf_url }}"
+                          data-pdf-name="{{ pdf_nom }}"
+                        >
+                          {{ loop.index }}. {{ pdf_nom }}
+                        </button>
+                      {% endif %}
+                    {% endfor %}
+                  </div>
+                {% endif %}
+
+                <div class="pdf-box">
+                  <div class="pdf-barra">
+                    <span class="pdf-nombre" id="label-norma-{{ idx_eje }}">Documento oficial: {{ archivo_pdf }}</span>
+                    <a
+                      id="link-norma-{{ idx_eje }}"
+                      href="{{ url_pdf_actual }}"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="pdf-link"
+                    >
+                      Abrir PDF en pestaña nueva ↗
+                    </a>
+                  </div>
+                  <div id="visor-norma-{{ idx_eje }}" data-pdf-src="{{ url_pdf_actual }}" data-pdf-title="PDF {{ p['norma'] }}"></div>
+                  <div class="pdf-nota" id="nota-norma-{{ idx_eje }}">
+                    Si el visor interno no muestra el PDF, usa <strong>Abrir PDF en pestaña nueva</strong> o verifica que el archivo exista en <code>static/pdfs/{{ archivo_pdf }}</code>.
+                  </div>
+                </div>
+
+                <div class="barra-relaciones-cruzadas">
+                  <button
+                    type="button"
+                    class="btn-cruce"
+                    onclick="saltarATema('tema-eje-{{ idx_eje }}')"
+                  >
+                    ↑ Ir al resumen, caso práctico e infografía (Tema {{ loop.index }})
+                  </button>
+                </div>
+              </div>
+            </details>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- MARCO INTERNACIONAL: OMS · OPS · OIT · OCDE -->
+     <!-- MARCO INTERNACIONAL: OMS · OPS · OIT · OCDE -->
+      <section class="card" id="seccion-internacional">
+        <div class="card-header">
+          <h2>3. Marco Internacional y Referentes Globales (OMS · OPS · OIT · OCDE)</h2>
+        </div>
+
+        <p class="rethus-ayuda">
+          La gestión del Talento Humano en Salud en Colombia dialoga con estándares internacionales que orientan la planeación de brechas, los equipos de Atención Primaria en Salud (APS), el trabajo decente y la comparabilidad ocupacional.
+        </p>
+
+        <div class="internacional-grid">
+          <article class="ente-card">
+            <span class="ente-badge">OMS · Personal Sanitario 2030</span>
+            <h3>Organización Mundial de la Salud</h3>
+            <p>
+              Promueve la <em>Estrategia Mundial de Recursos Humanos para la Salud: Personal Sanitario 2030</em> y las <strong>Cuentas Nacionales del Personal de Salud (CNPS)</strong>, impulsando sistemas de información interoperables, planificación basada en necesidades territoriales y contratación ética internacional para cerrar brechas de disponibilidad y retención.
+            </p>
+            <p class="ente-conexion">
+              <strong>Traducción práctica en THS 360:</strong> Sustenta el reporte de datos en SISPRO/ReTHUS, la estimación de brechas de especialistas y la alineación con las líneas de gobernabilidad y disponibilidad de la Res. 1444 de 2025.
+            </p>
+          </article>
+
+          <article class="ente-card">
+            <span class="ente-badge">OPS · Sistemas Resilientes y APS</span>
+            <h3>Organización Panamericana de la Salud</h3>
+            <p>
+              Impulsa la <em>Política sobre el personal de salud 2030</em> para las Américas, enfocada en fortalecer la gobernanza sectorial, conformar <strong>equipos interprofesionales en Atención Primaria de Salud (APS)</strong>, desplegar formación continua mediante el Campus Virtual y garantizar la protección física y salud mental del trabajador.
+            </p>
+            <p class="ente-conexion">
+              <strong>Traducción práctica en THS 360:</strong> Orienta el despliegue del THS en Redes Integradas e Integrales de Servicios de Salud (RIISS), zonas rurales/dispersas y programas de bienestar laboral.
+            </p>
+          </article>
+
+          <article class="ente-card">
+            <span class="ente-badge">OIT · Trabajo Decente y SST</span>
+            <h3>Organización Internacional del Trabajo</h3>
+            <p>
+              Establece los estándares internacionales sobre <strong>trabajo decente, formalización laboral, diálogo social</strong> (Convenio 149 sobre personal de enfermería) y sistemas de Seguridad y Salud en el Trabajo (SST) para prevenir accidentes, exposición biológica y riesgos psicosociales en entornos clínicos.
+            </p>
+            <p class="ente-conexion">
+              <strong>Traducción práctica en THS 360:</strong> Respalda los planes de formalización del empleo en salud, la eliminación de tercerización irregular y la articulación obligatoria con el SG-SST y la ARL.
+            </p>
+          </article>
+
+          <article class="ente-card">
+            <span class="ente-badge">OCDE · Densidad y Competencias</span>
+            <h3>Organización para la Cooperación y el Desarrollo Económicos</h3>
+            <p>
+              Genera indicadores comparativos internacionales (<em>Health at a Glance</em>) sobre <strong>densidad de médicos y enfermeras por cada 1.000 habitantes</strong>, relación enfermera/médico, distribución urbano-rural y combinación óptima de competencias (<em>skill-mix</em>) para orientar políticas de oferta educativa y retención.
+            </p>
+            <p class="ente-conexion">
+              <strong>Traducción práctica en THS 360:</strong> Acompaña el análisis de brechas ocupacionales, la homologación de perfiles mediante la CUOC (DANE) y la pertinencia de la formación especializada.
+            </p>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <!-- PANEL DERECHO: VALIDACIÓN EN ReTHUS, VIDEOS Y GLOSARIO -->
+    <div>
+      <section class="card">
+        <div class="card-header">
+          <h2>Validación en ReTHUS</h2>
+        </div>
+
+        <div class="rethus-panel">
+          <label class="field-label" for="documento">Número de cédula del profesional</label>
+          <input type="text" id="documento" placeholder="Ej: 1144000111" />
+
+          <p class="rethus-ayuda">
+            Digita la cédula y pulsa el botón para copiarla al portapapeles y abrir la consulta oficial de ReTHUS en SISPRO.
+          </p>
+
+          <div class="rethus-acciones">
+            <button type="button" id="btnAbrirVisorRethus" class="btn-secundario">
+              Validar aquí en ReTHUS
+            </button>
+            <a
+              id="linkRethusExterno"
+              href="https://web.sispro.gov.co/THS/Cliente/ConsultasPublicas/ConsultaPublicaDeTHxIdentificacion.aspx"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="pdf-link"
+            >
+              Abrir consulta ReTHUS ↗
+            </a>
+          </div>
+
+          <div id="avisoFrameRethus" class="rethus-aviso" style="display: none;"></div>
+        </div>
+      </section>
+
+      <section class="card videos-card" id="seccion-videos">
+        <div class="card-header">
+          <h2>Cápsulas de Apoyo · Videos</h2>
+        </div>
+
+        <p class="rethus-ayuda">
+          Videos de apoyo sobre políticas, habilitación, formalización y clasificación ocupacional en salud.
+        </p>
+
+        <div class="lista-videos-vertical">
+          <div
+            class="video-item-bloque"
+            data-video-src=""
+            data-youtube-url="https://www.youtube.com/watch?v=x5ajUb_NQiE"
+          >
+            <strong>1. Política Nacional THS (Res. 1444 de 2025)</strong>
+            <p>Perspectivas y desafíos de la política pública del Talento Humano en Salud en Colombia.</p>
+            <div class="video-player-item"></div>
+          </div>
+
+          <div
+            class="video-item-bloque"
+            data-video-src=""
+            data-youtube-url="https://www.youtube.com/watch?v=JRzNmgPZa_Y"
+          >
+            <strong>2. Validación en ReTHUS y Ejercicio Legal</strong>
+            <p>Consulta y certificación del Registro Único Nacional del Talento Humano en Salud.</p>
+            <div class="video-player-item"></div>
+          </div>
+
+          <div
+            class="video-item-bloque"
+            data-video-src=""
+            data-youtube-url="https://www.youtube.com/watch?v=sp4jEqspG_Q"
+          >
+            <strong>3. Contratación y Formalización Laboral</strong>
+            <p>Formalización laboral, trabajo digno y condiciones del personal en el sector salud.</p>
+            <div class="video-player-item"></div>
+          </div>
+
+          <div
+            class="video-item-bloque"
+            data-video-src=""
+            data-youtube-url="https://www.youtube.com/watch?v=TfMW-sZADB8"
+          >
+            <strong>4. Clasificación Ocupacional (CUOC)</strong>
+            <p>Estándar de denominaciones, códigos y equivalencias ocupacionales en Colombia.</p>
+            <div class="video-player-item"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card glosario-card" id="seccion-glosario">
+        <div class="card-header">
+          <h2>Glosario Técnico y Normativo</h2>
+        </div>
+
+        <div class="buscador-mini-wrap">
+          <input
+            type="text"
+            id="filtroGlosario"
+            class="buscador-mini"
+            placeholder="Buscar sigla, entidad o concepto (ej. ReTHUS, CUOC, SISPRO, REPS, IVC)..."
+          />
+          <button type="button" class="btn-limpiar-glosario" id="btnLimpiarGlosario" title="Ver todos los términos">Todos</button>
+        </div>
+
+        <div class="glosario-lista" id="listaGlosario">
+          <div class="glosario-item" data-termino="ths talento humano en salud ley 1164 resolucion 1444 minsalud">
+            <strong>THS — Talento Humano en Salud (Rector: Minsalud)</strong>
+            <p>Conjunto de personas en formación y ejercicio que realizan intervenciones en salud individual y colectiva. Regulado por la Ley 1164 de 2007 y la Política Pública del THS 2025–2035 (Resolución 1444 de 2025), enfocada en gobernanza, disponibilidad, equidad territorial, formación y trabajo digno.</p>
+          </div>
+          <div class="glosario-item" data-termino="rethus registro unico nacional talento humano salud sispro minsalud">
+            <strong>ReTHUS — Registro Único Nacional del THS (Administra: Minsalud / SISPRO)</strong>
+            <p>Sistema de información oficial que consolida la inscripción, tarjetas profesionales y habilitación para ejercer legalmente en salud en Colombia. Su consulta previa a la vinculación es obligatoria para evitar ejercicio ilegal y glosas.</p>
+          </div>
+          <div class="glosario-item" data-termino="cuoc clasificacion unica ocupaciones colombia ocupacol dane resolucion 1344">
+            <strong>CUOC — Clasificación Única de Ocupaciones (Administra: DANE)</strong>
+            <p>Estándar nacional que codifica, denomina y homologa ocupaciones para perfiles de cargo, contratación y estadísticas laborales. Se actualiza periódicamente mediante resoluciones administrativas (incluyendo ajustes recientes de 2025 y 2026) que deben incorporarse en los manuales de funciones.</p>
+          </div>
+          <div class="glosario-item" data-termino="sispro sistema integrado de informacion proteccion social minsalud">
+            <strong>SISPRO — Sistema Integrado de Información de la Protección Social (Administra: Minsalud)</strong>
+            <p>Bodega de datos y plataforma tecnológica sectorial que integra registros oficiales (como ReTHUS, RIPS y REPS) para seguimiento, planeación de brechas y toma de decisiones en salud.</p>
+          </div>
+          <div class="glosario-item" data-termino="reps registro especial prestadores servicios salud habilitacion resolucion 3100">
+            <strong>REPS — Registro Especial de Prestadores de Servicios de Salud (Administra: Minsalud / Entes Territoriales)</strong>
+            <p>Base de datos oficial donde se inscriben y habilitan los prestadores (IPS y profesionales independientes). En visitas de verificación (Res. 3100 de 2019), el estándar de Talento Humano se cruza directamente con el REPS y el ReTHUS.</p>
+          </div>
+          <div class="glosario-item" data-termino="sso servicio social obligatorio minsalud resolucion 774">
+            <strong>SSO — Servicio Social Obligatorio (Regula: Minsalud / Secretarías de Salud)</strong>
+            <p>Requisito legal aplicable a egresados de medicina, enfermería, odontología y bacteriología como condición previa o vinculada a la inscripción en ReTHUS y al ejercicio profesional en el territorio nacional.</p>
+          </div>
+          <div class="glosario-item" data-termino="sg-sst seguridad y salud en el trabajo decreto 1072 mintrabajo">
+            <strong>SG-SST — Sistema de Gestión de Seguridad y Salud en el Trabajo (Regula: MinTrabajo)</strong>
+            <p>Proceso lógico y por etapas (Decreto 1072 de 2015) para anticipar, evaluar y controlar los riesgos laborales, biológicos y psicosociales del THS mediante mejora continua.</p>
+          </div>
+          <div class="glosario-item" data-termino="arl administradora riesgos laborales afiliacion">
+            <strong>ARL — Administradora de Riesgos Laborales (Vigila: Superfinanciera / MinTrabajo)</strong>
+            <p>Entidad aseguradora encargada de cubrir contingencias por accidentes de trabajo y enfermedades laborales. En el sector salud (riesgo biológico alto), la afiliación debe quedar activa antes del inicio efectivo de labores o prácticas formativas.</p>
+          </div>
+          <div class="glosario-item" data-termino="ivc inspeccion vigilancia y control supersalud secretarias">
+            <strong>IVC — Inspección, Vigilancia y Control (Ejercen: Supersalud / Secretarías Departamentales y Distritales)</strong>
+            <p>Potestad estatal para verificar el cumplimiento de estándares de habilitación, formalización laboral, idoneidad del THS y reportes obligatorios en las instituciones prestadoras.</p>
+          </div>
+          <div class="glosario-item" data-termino="aps atencion primaria en salud redes integradas riiss">
+            <strong>APS — Atención Primaria en Salud (Orienta: Minsalud / OPS)</strong>
+            <p>Estrategia de organización de los servicios centrada en personas, familias y territorios mediante equipos básicos e interprofesionales, eje prioritario de distribución del THS en zonas dispersas.</p>
+          </div>
+          <div class="glosario-item" data-termino="mnc marco nacional de cualificaciones docencia servicio snrm mineducacion">
+            <strong>MNC / Docencia-Servicio / SNRM (Regulan: MinEducación y Minsalud)</strong>
+            <p>Instrumentos que articulan los niveles de cualificación educativa, los convenios de práctica formativa en escenarios clínicos y el Sistema Nacional de Residencias Médicas (Ley 1917 de 2018).</p>
+          </div>
+        </div>
+      </section>
+        </div>
+  </main>
+
+  <footer class="footer-profesional">
+    <div>
+      <strong>Gestor THS 360</strong> · Proyecto Formativo SENA — Tecnólogo en Gestión Administrativa en el Sector de la Salud.
+    </div>
+    <div>
+      Material académico y de apoyo operativo. Verifique siempre textos legales completos en fuentes oficiales del Estado colombiano.
+    </div>
+  </footer>
+
+  <!-- Modal para ampliar infografías -->
+  <div id="modalInfografia" class="modal-infografia" onclick="cerrarInfografia(event)">
+    <div class="modal-infografia-contenido">
+      <div class="modal-infografia-header">
+        <h3 id="tituloModalInfografia">Infografía</h3>
+        <button type="button" class="btn-cerrar-modal" onclick="cerrarInfografia(event, true)">✕ Cerrar</button>
+      </div>
+      <div class="modal-infografia-body">
+        <img id="imgModalInfografia" src="" alt="Infografía ampliada" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function abrirInfografia(rutaImagen, titulo) {
+      const modal = document.getElementById("modalInfografia");
+      const img = document.getElementById("imgModalInfografia");
+      const label = document.getElementById("tituloModalInfografia");
+
+      if (!modal || !img || !label) return;
+      img.src = rutaImagen;
+      label.textContent = titulo || "Infografía";
+      modal.classList.add("abierto");
+    }
+
+    function cerrarInfografia(event, forzar = false) {
+      const modal = document.getElementById("modalInfografia");
+      if (!modal) return;
+      if (forzar || (event && event.target === modal)) {
+        modal.classList.remove("abierto");
+        const img = document.getElementById("imgModalInfografia");
+        if (img) img.src = "";
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        const modal = document.getElementById("modalInfografia");
+        if (modal && modal.classList.contains("abierto")) {
+          modal.classList.remove("abierto");
+        }
+      }
+    });
+
+    // Filtros combinados (texto + enfoque/rol) y contador de resultados
+    let rolActivoTemas = "todos";
+
+    function aplicarFiltroTemas() {
+      const input = document.getElementById("filtroTemas");
+      const contenedor = document.getElementById("listaTemas");
+      const contador = document.getElementById("contadorTemas");
+      if (!contenedor) return;
+
+      const q = (input ? input.value : "").trim().toLowerCase();
+      const items = contenedor.querySelectorAll("details.menu-eje");
+      let visibles = 0;
+
+      items.forEach((det) => {
+        const texto = (det.getAttribute("data-texto") || det.textContent || "").toLowerCase();
+        const rol = det.getAttribute("data-rol") || "politica";
+        const coincideTexto = texto.includes(q);
+        const coincideRol = rolActivoTemas === "todos" || rol === rolActivoTemas;
+
+        if (coincideTexto && coincideRol) {
+          det.style.display = "";
+          visibles += 1;
+        } else {
+          det.style.display = "none";
+        }
+      });
+
+      if (contador) {
+        contador.textContent = `Mostrando ${visibles} de ${items.length} ejes`;
+      }
+    }
+
+    const inputTemas = document.getElementById("filtroTemas");
+    if (inputTemas) {
+      inputTemas.addEventListener("input", aplicarFiltroTemas);
+    }
+
+    document.querySelectorAll(".filtro-rol-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filtro-rol-btn").forEach((b) => b.classList.remove("activo"));
+        btn.classList.add("activo");
+        rolActivoTemas = btn.getAttribute("data-rol") || "todos";
+        aplicarFiltroTemas();
+      });
+    });
+
+    function filtrarNormas() {
+      const input = document.getElementById("filtroNormativa");
+      const contenedor = document.getElementById("listaNormativa");
+      const contador = document.getElementById("contadorNormativa");
+      if (!input || !contenedor) return;
+
+      const q = input.value.trim().toLowerCase();
+      const items = contenedor.querySelectorAll("details.menu-eje");
+      let visibles = 0;
+
+      items.forEach((det) => {
+        const texto = (det.getAttribute("data-texto") || det.textContent || "").toLowerCase();
+        if (texto.includes(q)) {
+          det.style.display = "";
+          visibles += 1;
+        } else {
+          det.style.display = "none";
+        }
+      });
+
+      if (contador) {
+        contador.textContent = `Mostrando ${visibles} de ${items.length} normas`;
+      }
+    }
+
+    const inputNormativa = document.getElementById("filtroNormativa");
+    if (inputNormativa) {
+      inputNormativa.addEventListener("input", filtrarNormas);
+    }
+
+    // Botón expandir / contraer todos los acordeones de una lista
+    document.querySelectorAll(".btn-acordeon-todos").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.getAttribute("data-target-lista");
+        const lista = document.getElementById(targetId);
+        if (!lista) return;
+
+        const detalles = Array.from(lista.querySelectorAll("details.menu-eje")).filter(
+          (d) => d.style.display !== "none"
+        );
+        const abrir = btn.dataset.estado !== "abierto";
+
+        detalles.forEach((d) => {
+          d.open = abrir;
+        });
+
+        btn.dataset.estado = abrir ? "abierto" : "cerrado";
+        btn.textContent = abrir ? "Contraer todos" : "Expandir todos";
+      });
+    });
+
+    // Relaciones cruzadas entre Ejes, Normas y Glosario
+    function resaltarElementoTemporal(el) {
+      if (!el) return;
+      el.classList.add("resaltado-salto");
+      setTimeout(() => el.classList.remove("resaltado-salto"), 2200);
+    }
+
+    function saltarANorma(normaId) {
+      const normaEl = document.getElementById(normaId);
+      if (!normaEl) return;
+      normaEl.style.display = "";
+      normaEl.open = true;
+      normaEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      resaltarElementoTemporal(normaEl);
+    }
+
+    function saltarATema(temaId) {
+      const temaEl = document.getElementById(temaId);
+      if (!temaEl) return;
+      temaEl.style.display = "";
+      temaEl.open = true;
+      temaEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      resaltarElementoTemporal(temaEl);
+    }
+
+    function irAGlosario(termino) {
+      const cardGlosario = document.getElementById("seccion-glosario");
+      const inputGlosario = document.getElementById("filtroGlosario");
+      if (!cardGlosario || !inputGlosario) return;
+
+      inputGlosario.value = termino;
+      inputGlosario.dispatchEvent(new Event("input"));
+      cardGlosario.scrollIntoView({ behavior: "smooth", block: "center" });
+      resaltarElementoTemporal(cardGlosario);
+    }
+
+    async function copiarFichaEje(btn) {
+      const texto = btn.getAttribute("data-ficha") || "";
+      if (!texto) return;
+      const original = btn.textContent;
+      try {
+        await navigator.clipboard.writeText(texto);
+        btn.textContent = "✓ Ficha copiada";
+        setTimeout(() => {
+          btn.textContent = original;
+        }, 1800);
+      } catch (_) {
+        btn.textContent = "No se pudo copiar";
+        setTimeout(() => {
+          btn.textContent = original;
+        }, 1800);
+      }
+    }
+
+    // Visor PDF bajo demanda y cambio entre múltiples documentos
+    function renderizarVisorPdf(visorEl, pdfUrl, pdfTitulo) {
+      if (!visorEl || !pdfUrl) return;
+      visorEl.innerHTML = `
+        <iframe
+          src="${pdfUrl}"
+          title="${pdfTitulo || 'Visor PDF'}"
+          class="pdf-frame"
+          loading="lazy"
+        ></iframe>
+      `;
+    }
+
+    document.querySelectorAll("details.menu-eje").forEach((det) => {
+      const visores = det.querySelectorAll("[id^='visor-norma-']");
+      if (visores.length === 0) return;
+
+      const cargarVisoresDelEje = () => {
+        visores.forEach((v) => {
+          if (!v.dataset.cargado) {
+            renderizarVisorPdf(v, v.dataset.pdfSrc, v.dataset.pdfTitle);
+            v.dataset.cargado = "1";
+          }
+        });
+      };
+
+      if (det.open) cargarVisoresDelEje();
+      det.addEventListener("toggle", () => {
+        if (det.open) cargarVisoresDelEje();
+      });
+    });
+
+    document.querySelectorAll(".pdf-tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const grupo = btn.parentElement;
+        if (grupo) {
+          grupo.querySelectorAll(".pdf-tab-btn").forEach((b) => b.classList.remove("activo"));
+        }
+        btn.classList.add("activo");
+
+        const visorId = btn.getAttribute("data-target-visor");
+        const labelId = btn.getAttribute("data-target-label");
+        const linkId = btn.getAttribute("data-target-link");
+        const notaId = btn.getAttribute("data-target-nota");
+        const pdfSrc = btn.getAttribute("data-pdf-src");
+        const pdfName = btn.getAttribute("data-pdf-name");
+
+        const visorEl = document.getElementById(visorId);
+        const labelEl = document.getElementById(labelId);
+        const linkEl = document.getElementById(linkId);
+        const notaEl = document.getElementById(notaId);
+
+        if (labelEl && pdfName) labelEl.textContent = `Documento oficial: ${pdfName}`;
+        if (linkEl && pdfSrc) linkEl.href = pdfSrc;
+        if (notaEl && pdfName) {
+          notaEl.innerHTML = `Si el visor interno no muestra el PDF, usa <strong>Abrir PDF en pestaña nueva</strong> o verifica que el archivo exista en <code>static/pdfs/${pdfName}</code>.`;
+        }
+        if (visorEl && pdfSrc) {
+          visorEl.dataset.pdfSrc = pdfSrc;
+          visorEl.dataset.cargado = "1";
+          renderizarVisorPdf(visorEl, pdfSrc, `PDF ${pdfName}`);
+        }
+      });
+    });
+
+    // Validación en ReTHUS
+    const btnAbrirVisorRethus = document.getElementById("btnAbrirVisorRethus");
+    const inputDocumento = document.getElementById("documento");
+    const avisoRethus = document.getElementById("avisoFrameRethus");
+    const urlRethusOficial = "https://web.sispro.gov.co/THS/Cliente/ConsultasPublicas/ConsultaPublicaDeTHxIdentificacion.aspx";
+
+    if (btnAbrirVisorRethus) {
+      btnAbrirVisorRethus.addEventListener("click", async () => {
+        const doc = (inputDocumento ? inputDocumento.value : "").trim();
+        let copiado = false;
+
+        if (doc && navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(doc);
+            copiado = true;
+          } catch (_) {
+            copiado = false;
+          }
+        }
+
+        window.open(urlRethusOficial, "_blank", "noopener,noreferrer");
+
+        if (avisoRethus) {
+          avisoRethus.style.display = "block";
+          if (doc && copiado) {
+            avisoRethus.textContent = `Cédula ${doc} copiada al portapapeles. Pégalo en la consulta de ReTHUS que se abrió en la nueva pestaña.`;
+          } else if (doc) {
+            avisoRethus.textContent = `Se abrió ReTHUS en una nueva pestaña. Digita o pega la cédula ${doc} en el portal oficial.`;
+          } else {
+            avisoRethus.textContent = "Se abrió el portal oficial de consulta ReTHUS en una nueva pestaña.";
+          }
+        }
+      });
+    }
+
+    // Reproductores de video
+    function extraerIdYouTube(url) {
+      if (!url) return "";
+      const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return match ? match[1] : "";
+    }
+
+    document.querySelectorAll(".video-item-bloque").forEach((bloque) => {
+      const contenedor = bloque.querySelector(".video-player-item");
+      if (!contenedor) return;
+
+      const ytUrl = bloque.getAttribute("data-youtube-url") || "";
+      const mp4Src = bloque.getAttribute("data-video-src") || "";
+      const ytId = extraerIdYouTube(ytUrl);
+
+      if (ytId) {
+        contenedor.innerHTML = `
+          <iframe
+            src="https://www.youtube.com/embed/${ytId}"
+            title="Video de apoyo THS"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+          ></iframe>
+        `;
+      } else if (mp4Src) {
+        contenedor.innerHTML = `
+          <video controls preload="metadata">
+            <source src="${mp4Src}" type="video/mp4" />
+            Tu navegador no soporta la reproducción de video HTML5.
+          </video>
+        `;
+      }
+    });
+
+    // Glosario dinámico y botón limpiar
+    const filtroGlosario = document.getElementById("filtroGlosario");
+    const btnLimpiarGlosario = document.getElementById("btnLimpiarGlosario");
+
+    if (filtroGlosario) {
+      filtroGlosario.addEventListener("input", (e) => {
+        const q = e.target.value.trim().toLowerCase();
+        document.querySelectorAll("#listaGlosario .glosario-item").forEach((item) => {
+          const texto = (item.getAttribute("data-termino") || item.textContent || "").toLowerCase();
+          item.style.display = texto.includes(q) ? "" : "none";
+        });
+      });
+    }
+
+    if (btnLimpiarGlosario && filtroGlosario) {
+      btnLimpiarGlosario.addEventListener("click", () => {
+        filtroGlosario.value = "";
+        filtroGlosario.dispatchEvent(new Event("input"));
+      });
+    }
+  </script>
+</body>
+</html>
